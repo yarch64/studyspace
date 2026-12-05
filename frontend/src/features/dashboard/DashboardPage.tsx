@@ -26,6 +26,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   user_registered: "Регистрация в STUDYSPACE",
   user_logged_in: "Вход в аккаунт",
   note_created: "Создана заметка",
+  discussion_created: "Создана дискуссия",
 };
 
 function formatMinutes(minutes: number): string {

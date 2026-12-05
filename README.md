@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–3 завершены и проверены** — авторизация, профиль, дашборд, учебные комнаты с WebSocket и общим Pomodoro, база знаний с TipTap, тегами, связями и графом. Дискуссии, AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–4 завершены и проверены** — авторизация, профиль, дашборд, учебные комнаты с WebSocket и общим Pomodoro, база знаний с TipTap и графом, структурированные дискуссии с голосованиями. AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -28,7 +28,7 @@ studyspace/
   frontend/
     src/
       components/    # UI-кит и layout
-      features/      # auth, dashboard, profile, rooms, notes
+      features/      # auth, dashboard, profile, rooms, notes, discussions
       lib/           # api-клиент, query client, утилиты
       stores/        # Zustand: auth, theme, toast
       styles/        # CSS-переменные и темы
@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 37 тестов: авторизация, комнаты, заметки, WebSocket, таймер, AI
+./.venv/bin/pytest -q          # 43 теста: авторизация, комнаты, заметки, дискуссии, WebSocket, таймер, AI
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -139,6 +139,17 @@ docker compose up --build
 - Права: читать приватную заметку может только автор, публичную — любой авторизованный пользователь; редактирует только автор.
 - REST: `/notes`, `/notes/public`, `/notes/graph`, `/notes/tags`, связи `/notes/{id}/links`.
 
+## Дискуссии
+
+- Создание дискуссий с основным вопросом, описанием и категорией.
+- Дерево аргументов: позиции «За», «Против» и «Уточнение», вложенные ответы и контраргументы.
+- Ограничение глубины — 6 уровней; сервер отклоняет более глубокие ответы.
+- Голосование за аргументы с защитой от повторного голоса; за собственный аргумент голосовать нельзя.
+- Источники: ссылка и название, до 5 на аргумент.
+- Редактирование и удаление собственных аргументов; удаление каскадно убирает ответы.
+- Сортировка дерева: по популярности, времени и числу ответов.
+- REST: `/discussions`, `/discussions/{id}/arguments`, `/arguments/{id}/reply`, `/arguments/{id}/vote`, `/arguments/{id}/sources`.
+
 ## AI (GigaChat)
 
 Провайдер подключён и проверен реальными запросами.
@@ -154,7 +165,6 @@ docker compose up --build
 
 ## Дальнейшие этапы
 
-1. Дискуссии: дерево аргументов, голосования, источники.
-2. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
-3. Статистика, поиск, уведомления.
-4. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.
+1. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
+2. Статистика, поиск, уведомления.
+3. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.

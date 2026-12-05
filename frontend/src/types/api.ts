@@ -167,3 +167,57 @@ export interface TagCount {
   name: string;
   count: number;
 }
+
+export type ArgumentStance = "pro" | "con" | "neutral";
+
+export interface ArgumentSource {
+  id: number;
+  url: string;
+  title: string | null;
+}
+
+export interface ArgumentNode {
+  id: number;
+  parent_id: number | null;
+  author_id: number;
+  author_username: string;
+  content: string;
+  stance: ArgumentStance;
+  depth: number;
+  votes: number;
+  my_vote: boolean;
+  sources: ArgumentSource[];
+  replies: ArgumentNode[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DiscussionListItem {
+  id: number;
+  title: string;
+  main_question: string;
+  category: RoomCategory;
+  author_id: number;
+  author_username: string;
+  arguments_count: number;
+  votes_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DiscussionDetail extends DiscussionListItem {
+  description: string | null;
+  arguments: ArgumentNode[];
+}
+
+export interface VoteResult {
+  argument_id: number;
+  votes: number;
+  my_vote: boolean;
+}
+
+export interface ArgumentPayload {
+  content: string;
+  stance: ArgumentStance;
+  sources?: Array<{ url: string; title?: string | null }>;
+}

@@ -8,6 +8,8 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { DiscussionPage } from "./features/discussions/DiscussionPage";
+import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { RoomPage } from "./features/rooms/RoomPage";
 import { RoomsPage } from "./features/rooms/RoomsPage";
@@ -57,6 +59,11 @@ export default function App() {
               <Route path="notes" element={<NotesPage />} />
               <Route path="notes/graph" element={<GraphPage />} />
               <Route path="notes/:noteId" element={<NoteEditorPage />} />
+              <Route path="discussions" element={<DiscussionsPage />} />
+              <Route
+                path="discussions/:discussionId"
+                element={<DiscussionPage />}
+              />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>
