@@ -1,9 +1,12 @@
 from fastapi import APIRouter
 
-from app.api.v1 import ai, auth, dashboard, users
+from app.api.v1 import ai, auth, dashboard, rooms, users
+from app.websocket.room import router as ws_router
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
 api_router.include_router(users.router)
 api_router.include_router(dashboard.router)
+api_router.include_router(rooms.router)
 api_router.include_router(ai.router)
+api_router.include_router(ws_router)

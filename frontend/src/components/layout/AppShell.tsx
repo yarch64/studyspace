@@ -30,7 +30,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/app", label: "Дашборд", icon: LayoutDashboard },
-  { to: "/app/rooms", label: "Учебные комнаты", icon: Users, disabled: true },
+  { to: "/app/rooms", label: "Учебные комнаты", icon: Users },
   { to: "/app/notes", label: "База знаний", icon: BookOpen, disabled: true },
   { to: "/app/discussions", label: "Дискуссии", icon: MessageSquare, disabled: true },
   { to: "/app/ai", label: "AI-конспекты", icon: BrainCircuit, disabled: true },

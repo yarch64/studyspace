@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **Этап 1 (Foundation) завершён и проверен**. Учебные комнаты, заметки, дискуссии, AI, статистика и клиенты для Windows/Android ещё не реализованы — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–2 завершены и проверены** — авторизация, профиль, дашборд и учебные комнаты с WebSocket и общим Pomodoro. База знаний, дискуссии, AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -21,14 +21,14 @@ studyspace/
       core/          # config, db, security, deps, rate limit
       models/        # User, RefreshToken, ActivityLog
       schemas/       # Pydantic-схемы
-      services/      # activity, ai/ (заготовка)
-      websocket/     # заготовка для комнат
+      services/      # activity, rooms, pomodoro, ai/
+      websocket/     # комната: presence, таймер, статусы
     migrations/      # Alembic
     tests/           # Pytest
   frontend/
     src/
       components/    # UI-кит и layout
-      features/      # auth, dashboard, profile
+      features/      # auth, dashboard, profile, rooms
       lib/           # api-клиент, query client, утилиты
       stores/        # Zustand: auth, theme, toast
       styles/        # CSS-переменные и темы
@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 17 тестов: авторизация, доступ, AI-суммаризатор
+./.venv/bin/pytest -q          # 29 тестов: авторизация, комнаты, WebSocket, таймер, AI
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -117,6 +117,17 @@ docker compose up --build
 - Rate limiting на регистрацию и вход (in-memory; для production нужен Redis).
 - Серверная валидация Pydantic, уникальность email/username.
 
+## Учебные комнаты
+
+- Создание, редактирование и удаление комнат; публичные и приватные с уникальным кодом приглашения.
+- Роли Owner / Moderator / Member; права проверяются на сервере.
+- WebSocket-синхронизация участников, онлайн-статусов и смены статуса «Учусь / Перерыв / Отошёл».
+- Общий Pomodoro: 25/5/15 по умолчанию, настраиваемые интервалы, автоматическое переключение режимов и длинный перерыв после четырёх рабочих циклов.
+- Сервер — источник истины по таймеру: клиент считает обратный отсчёт от `ends_at` с поправкой на `server_time`, управление доступно только владельцу и модератору.
+- Учёт учебных сессий: сессия открывается при подключении и закрывается при потере последнего соединения, без двойного учёта.
+- Аутентификация WebSocket через subprotocol — access-токен не попадает в URL и логи.
+- REST: `/rooms`, `/rooms/{id}`, join/leave, join-by-code, участники и история сессий.
+
 ## AI (GigaChat)
 
 Провайдер подключён и проверен реальными запросами.
@@ -132,9 +143,8 @@ docker compose up --build
 
 ## Дальнейшие этапы
 
-1. Учебные комнаты: CRUD, роли, приглашения, WebSocket, общий Pomodoro, история сессий.
-2. База знаний: TipTap, теги, связи, публичные заметки, граф React Flow.
-3. Дискуссии: дерево аргументов, голосования, источники.
-4. AI: GigaChat OAuth, очередь, PDF/TXT, конспекты.
-5. Статистика, поиск, уведомления.
-6. Tauri (Windows), Capacitor (Android), landing, GitHub Actions/Releases.
+1. База знаний: TipTap, теги, связи, публичные заметки, граф React Flow.
+2. Дискуссии: дерево аргументов, голосования, источники.
+3. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
+4. Статистика, поиск, уведомления.
+5. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.

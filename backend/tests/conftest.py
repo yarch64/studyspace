@@ -53,3 +53,12 @@ def registered_user(client):
     response = client.post("/api/v1/auth/register", json=payload)
     assert response.status_code == 201
     return {**payload, "token": response.json()["access_token"]}
+
+
+@pytest.fixture
+def db():
+    session = TestingSession()
+    try:
+        yield session
+    finally:
+        session.close()
