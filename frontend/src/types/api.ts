@@ -34,8 +34,18 @@ export interface DashboardOverview {
     rooms_count: number;
   };
   activity: DailyActivity[];
-  recent_notes: Array<Record<string, unknown>>;
-  active_rooms: Array<Record<string, unknown>>;
+  recent_notes: Array<{
+    id: number;
+    title: string;
+    visibility: "private" | "public";
+    updated_at: string;
+  }>;
+  active_rooms: Array<{
+    id: number;
+    title: string;
+    role: string;
+    members_count: number;
+  }>;
   recent_activity: ActivityItem[];
 }
 
@@ -115,4 +125,45 @@ export interface RoomHistoryItem {
   started_at: string;
   ended_at: string | null;
   duration_seconds: number | null;
+}
+
+export type NoteVisibility = "private" | "public";
+
+export interface NoteListItem {
+  id: number;
+  title: string;
+  excerpt: string;
+  visibility: NoteVisibility;
+  tags: string[];
+  links_count: number;
+  author_id: number;
+  author_username: string;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+}
+
+export interface NoteDetail extends NoteListItem {
+  content: string;
+}
+
+export interface NoteGraphNode {
+  id: number;
+  title: string;
+  visibility: NoteVisibility;
+}
+
+export interface NoteGraphEdge {
+  source: number;
+  target: number;
+}
+
+export interface NoteGraph {
+  nodes: NoteGraphNode[];
+  edges: NoteGraphEdge[];
+}
+
+export interface TagCount {
+  name: string;
+  count: number;
 }

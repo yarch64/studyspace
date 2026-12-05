@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–2 завершены и проверены** — авторизация, профиль, дашборд и учебные комнаты с WebSocket и общим Pomodoro. База знаний, дискуссии, AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–3 завершены и проверены** — авторизация, профиль, дашборд, учебные комнаты с WebSocket и общим Pomodoro, база знаний с TipTap, тегами, связями и графом. Дискуссии, AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -28,7 +28,7 @@ studyspace/
   frontend/
     src/
       components/    # UI-кит и layout
-      features/      # auth, dashboard, profile, rooms
+      features/      # auth, dashboard, profile, rooms, notes
       lib/           # api-клиент, query client, утилиты
       stores/        # Zustand: auth, theme, toast
       styles/        # CSS-переменные и темы
@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 29 тестов: авторизация, комнаты, WebSocket, таймер, AI
+./.venv/bin/pytest -q          # 37 тестов: авторизация, комнаты, заметки, WebSocket, таймер, AI
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -128,6 +128,17 @@ docker compose up --build
 - Аутентификация WebSocket через subprotocol — access-токен не попадает в URL и логи.
 - REST: `/rooms`, `/rooms/{id}`, join/leave, join-by-code, участники и история сессий.
 
+## База знаний
+
+- Заметки с TipTap: заголовки, списки, цитаты, блоки кода, ссылки и изображения по URL.
+- Автосохранение с debounce 900 мс и индикатором состояния; сохранение при уходе со страницы.
+- Теги: нормализация, до 10 на заметку, фильтрация и счётчики.
+- Связанные заметки и граф знаний на React Flow; клик по узлу открывает заметку.
+- Приватные и публичные заметки, каталог публичных с автором и датой публикации.
+- Markdown-импорт и экспорт через `marked` и `turndown`.
+- Права: читать приватную заметку может только автор, публичную — любой авторизованный пользователь; редактирует только автор.
+- REST: `/notes`, `/notes/public`, `/notes/graph`, `/notes/tags`, связи `/notes/{id}/links`.
+
 ## AI (GigaChat)
 
 Провайдер подключён и проверен реальными запросами.
@@ -143,8 +154,7 @@ docker compose up --build
 
 ## Дальнейшие этапы
 
-1. База знаний: TipTap, теги, связи, публичные заметки, граф React Flow.
-2. Дискуссии: дерево аргументов, голосования, источники.
-3. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
-4. Статистика, поиск, уведомления.
-5. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.
+1. Дискуссии: дерево аргументов, голосования, источники.
+2. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
+3. Статистика, поиск, уведомления.
+4. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.

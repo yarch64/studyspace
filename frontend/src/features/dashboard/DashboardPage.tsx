@@ -5,15 +5,17 @@ import {
   CalendarDays,
   Clock3,
   DoorOpen,
+  FileText,
   Play,
   Plus,
   Sparkles,
   Users,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
+import { Button, Spinner } from "../../components/ui/Button";
 import { Card, CardHeader } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { Spinner } from "../../components/ui/Button";
 import { apiFetch } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import type { DashboardOverview } from "../../types/api";
@@ -23,6 +25,7 @@ const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
 const ACTIVITY_LABELS: Record<string, string> = {
   user_registered: "Регистрация в STUDYSPACE",
   user_logged_in: "Вход в аккаунт",
+  note_created: "Создана заметка",
 };
 
 function formatMinutes(minutes: number): string {
@@ -76,6 +79,7 @@ function StatCard({
 }
 
 export function DashboardPage() {
+  const navigate = useNavigate();
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => apiFetch<DashboardOverview>("/dashboard/overview"),
@@ -113,18 +117,16 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled
-            title="Появится вместе с модулем учебных комнат (этап 2)"
-            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-muted/60"
+            onClick={() => navigate("/app/rooms?create=1")}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-muted transition-colors hover:text-fg"
           >
             <DoorOpen className="h-4 w-4" />
             Создать комнату
           </button>
           <button
             type="button"
-            disabled
-            title="Появится вместе с базой знаний (этап 3)"
-            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-muted/60"
+            onClick={() => navigate("/app/notes?new=1")}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm text-muted transition-colors hover:text-fg"
           >
             <Plus className="h-4 w-4" />
             Создать заметку
@@ -213,19 +215,77 @@ export function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Последние заметки" subtitle="Недавно открытые материалы" />
-          <EmptyState
-            icon={<Sparkles className="h-6 w-6" />}
-            title="Заметок пока нет"
-            description="База знаний подключается на следующем этапе — тогда здесь появятся ваши материалы."
-          />
+          {data.recent_notes.length === 0 ? (
+            <EmptyState
+              icon={<Sparkles className="h-6 w-6" />}
+              title="Заметок пока нет"
+              description="Создайте первую заметку — она сохраняется автоматически."
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => navigate("/app/notes?new=1")}
+                >
+                  Создать заметку
+                </Button>
+              }
+            />
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {data.recent_notes.map((note) => (
+                <li key={note.id}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/app/notes/${note.id}`)}
+                    className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-surface"
+                  >
+                    <FileText className="h-4 w-4 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 truncate">{note.title}</span>
+                    <span className="shrink-0 text-[11px] text-muted">
+                      {note.visibility === "public" ? "публичная" : "приватная"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
         <Card>
-          <CardHeader title="Активные комнаты" subtitle="Где сейчас учатся" />
-          <EmptyState
-            icon={<Play className="h-6 w-6" />}
-            title="Сейчас никто не учится"
-            description="Учебные комнаты с общим Pomodoro появятся на следующем этапе."
-          />
+          <CardHeader title="Ваши комнаты" subtitle="Последние учебные пространства" />
+          {data.active_rooms.length === 0 ? (
+            <EmptyState
+              icon={<Play className="h-6 w-6" />}
+              title="Комнат пока нет"
+              description="Создайте комнату и учитесь вместе с общим Pomodoro."
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => navigate("/app/rooms?create=1")}
+                >
+                  Создать комнату
+                </Button>
+              }
+            />
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {data.active_rooms.map((room) => (
+                <li key={room.id}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/app/rooms/${room.id}`)}
+                    className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-surface"
+                  >
+                    <DoorOpen className="h-4 w-4 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 truncate">{room.title}</span>
+                    <span className="shrink-0 text-[11px] text-muted">
+                      {room.members_count} уч.
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  Network,
   Sun,
   UserRound,
   Users,
@@ -26,12 +27,14 @@ interface NavItem {
   label: string;
   icon: typeof LayoutDashboard;
   disabled?: boolean;
+  end?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/app", label: "Дашборд", icon: LayoutDashboard },
+  { to: "/app", label: "Дашборд", icon: LayoutDashboard, end: true },
   { to: "/app/rooms", label: "Учебные комнаты", icon: Users },
-  { to: "/app/notes", label: "База знаний", icon: BookOpen, disabled: true },
+  { to: "/app/notes", label: "База знаний", icon: BookOpen, end: true },
+  { to: "/app/notes/graph", label: "Граф знаний", icon: Network },
   { to: "/app/discussions", label: "Дискуссии", icon: MessageSquare, disabled: true },
   { to: "/app/ai", label: "AI-конспекты", icon: BrainCircuit, disabled: true },
   { to: "/app/profile", label: "Профиль", icon: UserRound },
@@ -74,7 +77,7 @@ export function AppShell() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === "/app"}
+              end={item.end ?? false}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
