@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">STUDYSPACE</string>
+    <string name="title_activity_main">STUDYSPACE</string>
+    <string name="package_name">com.studyspace.app</string>
+    <string name="custom_url_scheme">com.studyspace.app</string>
+</resources>

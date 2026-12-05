@@ -3,6 +3,21 @@ import type { TokenResponse } from "../types/api";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "/api/v1";
 
+export function resolveWebSocketUrl(roomId: number): string {
+  const explicit = import.meta.env.VITE_WS_URL as string | undefined;
+  if (explicit) {
+    return `${explicit.replace(/\/$/, "")}/ws/rooms/${roomId}`;
+  }
+  if (/^https?:\/\//i.test(API_BASE)) {
+    const url = new URL(API_BASE);
+    const protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    const path = url.pathname.replace(/\/$/, "");
+    return `${protocol}//${url.host}${path}/ws/rooms/${roomId}`;
+  }
+  const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${scheme}//${window.location.host}/api/v1/ws/rooms/${roomId}`;
+}
+
 export class ApiError extends Error {
   status: number;
   detail: string;

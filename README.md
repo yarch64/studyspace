@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–6 завершены и проверены** — авторизация, профиль, дашборд, комнаты с WebSocket и Pomodoro, база знаний с графом, дискуссии, AI-конспекты на GigaChat, статистика, поиск и уведомления. Остались клиенты Windows/Android и landing с релизами — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–7 выполнены** — веб-платформа готова, собраны macOS-приложение Tauri и debug APK Android; Windows-инсталлятор и подписанный release APK собираются через GitHub Actions. Landing, GitHub Pages и релизы — этап 8. Подробности и ограничения — в [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -17,22 +17,20 @@
 studyspace/
   backend/
     app/
-      api/v1/        # auth, users, dashboard
+      api/v1/        # auth, users, dashboard, rooms, notes, discussions, documents, statistics, search, notifications, ai
       core/          # config, db, security, deps, rate limit
-      models/        # User, RefreshToken, ActivityLog
+      models/        # User, Room, Note, Discussion, Document, Summary, Notification
       schemas/       # Pydantic-схемы
-      services/      # activity, rooms, pomodoro, ai/
+      services/      # rooms, pomodoro, statistics, search, notifications, documents, ai/
       websocket/     # комната: presence, таймер, статусы
     migrations/      # Alembic
     tests/           # Pytest
   frontend/
-    src/
-      components/    # UI-кит и layout
-      features/      # auth, dashboard, profile, rooms, notes, discussions, documents, statistics, search, notifications
-      lib/           # api-клиент, query client, утилиты
-      stores/        # Zustand: auth, theme, toast
-      styles/        # CSS-переменные и темы
-      types/         # типы API
+    src/             # React-приложение
+    src-tauri/       # Tauri (Windows/macOS)
+    android/         # Capacitor Android-проект
+    assets/          # иконки и splash для клиентов
+  .github/workflows/ # Windows EXE, Android APK
   docker-compose.yml
   README.md
   DEVELOPMENT_STATUS.md
@@ -179,7 +177,34 @@ docker compose up --build
 
 Домены Сбера используют российские корневые сертификаты. Для локальной разработки допускается `GIGACHAT_VERIFY_SSL=false`; в production установите сертификаты и включите проверку TLS.
 
+## Клиенты
+
+### Windows / macOS — Tauri
+
+- Общий React-frontend, без отдельной реализации.
+- macOS-сборка проверена: `STUDYSPACE.app` (~10.2 MiB), собирается `npm run desktop:build`.
+- Windows EXE собирается workflow `.github/workflows/desktop-windows.yml` на `windows-latest` (NSIS), артефакт `STUDYSPACE-Setup.exe`.
+- Windows-сборка не проверялась на macOS — Windows-раннер обязателен.
+- Без сертификата подписи Windows покажет SmartScreen; это ожидаемо и не скрывается.
+
+### Android — Capacitor
+
+- Проект `frontend/android`, общий frontend, нативная кнопка «Назад», splash и иконки.
+- Debug APK собран локально: `frontend/android/app/build/outputs/apk/debug/app-debug.apk` (~5.2 MB), подпись Android Debug.
+- Release APK собирается workflow `.github/workflows/android.yml` только при наличии keystore в GitHub Secrets; без него APK не публикуется как финальный.
+- Секреты: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+### API URL для нативных клиентов
+
+Веб использует относительный `/api/v1`. Нативные сборки должны получить абсолютный адрес:
+
+```bash
+VITE_API_URL=https://api.example.com/api/v1 npm run build
+```
+
+WebSocket-адрес выводится из `VITE_API_URL` (или задаётся `VITE_WS_URL`). Для локальной разработки Tauri использует Vite-прокси, поэтому URL не нужен. CORS бэкенда уже разрешает `capacitor://localhost`, `tauri://localhost`, `https://localhost` и `http://tauri.localhost`.
+
 ## Дальнейшие этапы
 
-1. Tauri (Windows EXE) и Capacitor (Android APK) на общем frontend.
-2. Landing website, GitHub Pages, GitHub Releases и CI/CD.
+1. Landing website, GitHub Pages, GitHub Releases и CI для тестов.
+2. Финальная проверка, production-развёртывание и документация ограничений.

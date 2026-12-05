@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { resolveWebSocketUrl } from "../../lib/api";
 import { tokenStore } from "../../lib/token";
 import type { RoomMember, RoomTimer } from "../../types/api";
 
@@ -31,11 +32,10 @@ export function useRoomSocket(roomId: number, enabled: boolean) {
       if (!token || disposed) {
         return;
       }
-      const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const socket = new WebSocket(
-        `${scheme}//${window.location.host}/api/v1/ws/rooms/${roomId}`,
-        ["studyspace.v1", token],
-      );
+      const socket = new WebSocket(resolveWebSocketUrl(roomId), [
+        "studyspace.v1",
+        token,
+      ]);
       socketRef.current = socket;
 
       socket.onopen = () => {

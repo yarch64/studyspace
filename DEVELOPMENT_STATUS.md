@@ -1,8 +1,8 @@
 # DEVELOPMENT STATUS
 
 Дата: 06.12.2026
-Текущий этап: **6 — Статистика, поиск и уведомления (завершён)**
-Следующий этап: **7 — Windows и Android клиенты**
+Текущий этап: **7 — Клиенты Windows, macOS и Android (выполнен)**
+Следующий этап: **8 — Landing, GitHub Pages и релизы**
 
 ## Что сделано
 
@@ -150,6 +150,18 @@ Frontend:
 - [x] Счётчик непрочитанных в сайдбаре с обновлением раз в 30 секунд.
 - [x] Новые пункты навигации и маршруты.
 
+### Этап 7 — Клиенты
+
+- [x] Tauri v2: `src-tauri`, конфиг окна, идентификатор, иконки, capabilities.
+- [x] macOS-сборка Tauri проверена: `STUDYSPACE.app`, ~10.2 MiB.
+- [x] Windows workflow (NSIS, `windows-latest`) подготовлен; EXE не собран на macOS.
+- [x] Capacitor 9: Android-проект, splash, иконки, нативная кнопка «Назад».
+- [x] Debug APK собран локально (~5.2 MB) и подпись Android Debug проверена.
+- [x] Конфигурация release-подписи через `keystore.properties` / GitHub Secrets.
+- [x] API URL для нативных клиентов: `VITE_API_URL`, вывод WS-адреса, CORS для `capacitor://localhost` и `tauri://localhost`.
+- [x] Workflow Android: debug APK всегда, release APK только при наличии keystore.
+- [ ] Windows EXE и release APK фактически не запускались — нужны GitHub Actions и секреты.
+
 ### AI (GigaChat)
 
 - [x] OAuth 2.0: `Basic base64(client_id:client_secret)` + `RqUID`.
@@ -180,6 +192,10 @@ Frontend:
 | Статистика через прокси | 200, 0 сессий, 2 заметки |
 | Поиск «Smoke» | notes 1, rooms 1, discussions 1 |
 | Ответ второго пользователя → уведомление | 201, unread 1, type `argument_reply`, mark read 1 |
+| Tauri macOS build | success, `STUDYSPACE.app` 10.20 MiB |
+| Android debug APK | 5.2 MB, `apksigner` подтвердил Android Debug |
+| Gradle `assembleDebug` | BUILD SUCCESSFUL (Java 21, compileSdk 37) |
+| Windows EXE / signed APK | workflow подготовлены, **не запускались** |
 | Живая проверка: создание комнаты через API | 201, владелец, таймер `work` |
 | Живая проверка: список комнат через Vite-прокси | 200, комната в списке |
 | WebSocket: snapshot, 2 участника, старт таймера | проходят в тестах |
@@ -218,7 +234,13 @@ Frontend:
 27. **Приглашения в комнаты не создают адресных уведомлений** — используется код приглашения.
 28. **Уведомления только внутри приложения**, без email/push; счётчик обновляется раз в 30 секунд.
 29. **Упоминания распознаются только в аргументах**, не в заметках и описаниях.
+30. **Windows EXE не собран и не проверен** — на macOS это невозможно; нужен workflow на `windows-latest`.
+31. **Release APK не собран** — нет keystore; debug APK подписан debug-ключом и не является финальным релизом.
+32. **Нативные клиенты требуют `VITE_API_URL`** и доступный backend; без него API-запросы не работают.
+33. **Проверка на устройствах/эмуляторах не выполнялась** — APK только собран.
+34. **Windows-инсталлятор не подписан** — ожидается предупреждение SmartScreen.
+35. **GitHub Actions не запускались**: нужна переменная `STUDYSPACE_API_URL` и Android-секреты.
 
 ## Следующий конкретный шаг
 
-Этап 7: мультиплатформенность — адаптация общего frontend под мобильные, Tauri-сборка Windows EXE, Capacitor-сборка Android APK, проверка авторизации, WebSocket, загрузки документов и навигации на клиентах. Затем этап 8: landing, GitHub Pages, GitHub Releases и CI/CD.
+Этап 8: landing website в `landing/`, публикация через GitHub Pages с корректным base path, CI для backend/frontend тестов, релизы по тегам с реальными ссылками на EXE/APK, финальная проверка и инструкция production-развёртывания.
