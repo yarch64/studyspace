@@ -5,6 +5,7 @@ from app.models.discussion import (
     ArgumentVote,
     Discussion,
 )
+from app.models.document import Document, Summary
 from app.models.note import Note, NoteLink, NoteTag, Tag
 from app.models.refresh_token import RefreshToken
 from app.models.room import Room, RoomMember, RoomTimer, UserSession
@@ -16,6 +17,7 @@ __all__ = [
     "ArgumentSource",
     "ArgumentVote",
     "Discussion",
+    "Document",
     "Note",
     "NoteLink",
     "NoteTag",
@@ -23,6 +25,7 @@ __all__ = [
     "Room",
     "RoomMember",
     "RoomTimer",
+    "Summary",
     "Tag",
     "User",
     "UserSession",

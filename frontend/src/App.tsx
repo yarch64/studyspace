@@ -10,6 +10,8 @@ import { RegisterPage } from "./features/auth/RegisterPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { DiscussionPage } from "./features/discussions/DiscussionPage";
 import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
+import { DocumentPage } from "./features/documents/DocumentPage";
+import { DocumentsPage } from "./features/documents/DocumentsPage";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { RoomPage } from "./features/rooms/RoomPage";
 import { RoomsPage } from "./features/rooms/RoomsPage";
@@ -64,6 +66,8 @@ export default function App() {
                 path="discussions/:discussionId"
                 element={<DiscussionPage />}
               />
+              <Route path="ai" element={<DocumentsPage />} />
+              <Route path="ai/:documentId" element={<DocumentPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>

@@ -221,3 +221,56 @@ export interface ArgumentPayload {
   stance: ArgumentStance;
   sources?: Array<{ url: string; title?: string | null }>;
 }
+
+export type DocumentStatus = "uploaded" | "processing" | "ready" | "failed";
+
+export interface KeyConcept {
+  term: string;
+  explanation: string;
+}
+
+export interface Flashcard {
+  question: string;
+  answer: string;
+}
+
+export interface DocumentSummary {
+  summary_content: string;
+  key_concepts: KeyConcept[];
+  main_points: string[];
+  questions: string[];
+  flashcards: Flashcard[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentItem {
+  id: number;
+  original_filename: string;
+  mime_type: string;
+  size_bytes: number;
+  status: DocumentStatus;
+  error_message: string | null;
+  text_length: number;
+  has_summary: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentDetail extends DocumentItem {
+  summary: DocumentSummary | null;
+}
+
+export interface SummaryUpdatePayload {
+  summary_content?: string;
+  key_concepts?: KeyConcept[];
+  main_points?: string[];
+  questions?: string[];
+  flashcards?: Flashcard[];
+}
+
+export interface AiStatus {
+  provider: string;
+  configured: boolean;
+  model: string;
+}

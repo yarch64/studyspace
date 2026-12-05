@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/app/notes", label: "База знаний", icon: BookOpen, end: true },
   { to: "/app/notes/graph", label: "Граф знаний", icon: Network },
   { to: "/app/discussions", label: "Дискуссии", icon: MessageSquare },
-  { to: "/app/ai", label: "AI-конспекты", icon: BrainCircuit, disabled: true },
+  { to: "/app/ai", label: "AI-конспекты", icon: BrainCircuit },
   { to: "/app/profile", label: "Профиль", icon: UserRound },
 ];
 

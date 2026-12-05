@@ -5,6 +5,8 @@ os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["GIGACHAT_CLIENT_ID"] = ""
 os.environ["GIGACHAT_CLIENT_SECRET"] = ""
+os.environ["UPLOAD_DIR"] = "/tmp/studyspace_test_uploads"
+os.environ["MAX_UPLOAD_MB"] = "2"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

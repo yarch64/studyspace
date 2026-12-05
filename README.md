@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–4 завершены и проверены** — авторизация, профиль, дашборд, учебные комнаты с WebSocket и общим Pomodoro, база знаний с TipTap и графом, структурированные дискуссии с голосованиями. AI-конспекты, статистика и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–5 завершены и проверены** — авторизация, профиль, дашборд, комнаты с WebSocket и Pomodoro, база знаний с графом, дискуссии и AI-конспекты на GigaChat. Статистика, поиск, уведомления и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -28,7 +28,7 @@ studyspace/
   frontend/
     src/
       components/    # UI-кит и layout
-      features/      # auth, dashboard, profile, rooms, notes, discussions
+      features/      # auth, dashboard, profile, rooms, notes, discussions, documents
       lib/           # api-клиент, query client, утилиты
       stores/        # Zustand: auth, theme, toast
       styles/        # CSS-переменные и темы
@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 43 теста: авторизация, комнаты, заметки, дискуссии, WebSocket, таймер, AI
+./.venv/bin/pytest -q          # 50 тестов: авторизация, комнаты, заметки, дискуссии, документы, WebSocket, AI
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -150,6 +150,15 @@ docker compose up --build
 - Сортировка дерева: по популярности, времени и числу ответов.
 - REST: `/discussions`, `/discussions/{id}/arguments`, `/arguments/{id}/reply`, `/arguments/{id}/vote`, `/arguments/{id}/sources`.
 
+## Документы и AI-конспекты
+
+- Загрузка PDF и TXT до 20 МБ с проверкой типа, магии PDF и размера; текст извлекается через `pypdf` с поддержкой UTF-8 и Windows-1251.
+- Генерация конспекта через GigaChat в фоне: статусы «Загружен → Обработка → Готов / Ошибка», повторный запуск и понятные сообщения об ошибках.
+- Результат: краткое содержание, ключевые понятия, основные тезисы, 5–10 вопросов и карточки вопрос-ответ.
+- Редактирование структурированного конспекта, экспорт Markdown и создание заметки из конспекта.
+- Документы приватны: доступ только у владельца; исходный файл сохраняется при ошибке AI.
+- Текст документа отправляется в GigaChat — это внешний провайдер.
+
 ## AI (GigaChat)
 
 Провайдер подключён и проверен реальными запросами.
@@ -165,6 +174,5 @@ docker compose up --build
 
 ## Дальнейшие этапы
 
-1. AI: загрузка PDF/TXT, извлечение текста, конспекты и сохранение в базу знаний.
-2. Статистика, поиск, уведомления.
-3. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.
+1. Статистика, глобальный поиск и уведомления.
+2. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.
