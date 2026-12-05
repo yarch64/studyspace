@@ -3,6 +3,8 @@ import os
 os.environ["DATABASE_URL"] = "postgresql+psycopg://a12345@localhost:5432/studyspace_test"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
+os.environ["GIGACHAT_CLIENT_ID"] = ""
+os.environ["GIGACHAT_CLIENT_SECRET"] = ""
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

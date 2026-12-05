@@ -32,7 +32,10 @@ class Settings(BaseSettings):
     GIGACHAT_CLIENT_SECRET: str = ""
     GIGACHAT_SCOPE: str = "GIGACHAT_API_PERS"
     GIGACHAT_MODEL: str = "GigaChat"
-    GIGACHAT_BASE_URL: str = "https://api.giga.chat"
+    GIGACHAT_OAUTH_URL: str = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
+    GIGACHAT_API_URL: str = "https://gigachat.devices.sberbank.ru/api/v1"
+    GIGACHAT_VERIFY_SSL: bool = True
+    GIGACHAT_TIMEOUT_SECONDS: float = 60.0
 
     @property
     def is_production(self) -> bool:

@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 10 тестов авторизации и доступа
+./.venv/bin/pytest -q          # 17 тестов: авторизация, доступ, AI-суммаризатор
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -116,6 +116,19 @@ docker compose up --build
 - Проверка прав на каждом защищённом маршруте, защита от IDOR через выборку по текущему пользователю.
 - Rate limiting на регистрацию и вход (in-memory; для production нужен Redis).
 - Серверная валидация Pydantic, уникальность email/username.
+
+## AI (GigaChat)
+
+Провайдер подключён и проверен реальными запросами.
+
+- OAuth 2.0: `Authorization: Basic base64(client_id:client_secret)` + `RqUID`, scope `GIGACHAT_API_PERS`.
+- Access token кешируется до истечения срока и обновляется автоматически.
+- Модель по умолчанию — `GigaChat`; доступны `GigaChat-2`, `GigaChat-Pro`, `GigaChat-Max`.
+- `AIService` — абстракция провайдера; `Summarizer` режет документ на фрагменты, обрабатывает по частям и агрегирует итоговый конспект.
+- Ключи хранятся только в `backend/.env` и не попадают в репозиторий, логи и клиентские сборки.
+- `GET /api/v1/ai/status` (требует авторизации) сообщает провайдера, модель и факт настройки.
+
+Домены Сбера используют российские корневые сертификаты. Для локальной разработки допускается `GIGACHAT_VERIFY_SSL=false`; в production установите сертификаты и включите проверку TLS.
 
 ## Дальнейшие этапы
 
