@@ -23,6 +23,7 @@ from app.schemas.discussion import (
     VoteResult,
 )
 from app.services.activity import log_activity
+from app.services.notifications import notify, notify_mentions, preview
 
 router = APIRouter(tags=["discussions"])
 
@@ -62,6 +63,24 @@ def _author_map(db: Session, user_ids: set[int]) -> dict[int, str]:
         select(User.id, User.username).where(User.id.in_(list(user_ids)))
     ).all()
     return {user_id: username for user_id, username in rows}
+
+
+def _notification_payload(
+    discussion_id: int,
+    argument_id: int,
+    actor_username: str,
+    content: str,
+    parent_argument_id: int | None = None,
+) -> dict:
+    payload = {
+        "discussion_id": discussion_id,
+        "argument_id": argument_id,
+        "actor_username": actor_username,
+        "preview": preview(content),
+    }
+    if parent_argument_id is not None:
+        payload["parent_argument_id"] = parent_argument_id
+    return payload
 
 
 def _sources_map(
@@ -384,6 +403,18 @@ def create_argument(
     db.add(argument)
     db.flush()
     _add_sources(db, argument, data.sources)
+    payload = _notification_payload(
+        discussion.id, argument.id, current_user.username, data.content
+    )
+    if discussion.author_id != current_user.id:
+        notify(db, discussion.author_id, "discussion_reply", payload)
+    notify_mentions(
+        db,
+        data.content,
+        current_user.id,
+        payload,
+        exclude_ids={discussion.author_id},
+    )
     db.commit()
     db.refresh(argument)
     return _single_argument(db, argument, current_user)
@@ -417,6 +448,22 @@ def reply_to_argument(
     db.add(argument)
     db.flush()
     _add_sources(db, argument, data.sources)
+    payload = _notification_payload(
+        parent.discussion_id,
+        argument.id,
+        current_user.username,
+        data.content,
+        parent.id,
+    )
+    if parent.author_id != current_user.id:
+        notify(db, parent.author_id, "argument_reply", payload)
+    notify_mentions(
+        db,
+        data.content,
+        current_user.id,
+        payload,
+        exclude_ids={parent.author_id},
+    )
     db.commit()
     db.refresh(argument)
     return _single_argument(db, argument, current_user)
@@ -477,6 +524,17 @@ def vote_argument(
     if existing is not None:
         raise HTTPException(status_code=409, detail="Вы уже голосовали за этот аргумент")
     db.add(ArgumentVote(argument_id=argument.id, user_id=current_user.id))
+    notify(
+        db,
+        argument.author_id,
+        "argument_vote",
+        {
+            "discussion_id": argument.discussion_id,
+            "argument_id": argument.id,
+            "actor_username": current_user.username,
+            "preview": preview(argument.content),
+        },
+    )
     db.commit()
     votes = _votes_map(db, [argument.id]).get(argument.id, 0)
     return VoteResult(argument_id=argument.id, votes=votes, my_vote=True)

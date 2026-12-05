@@ -12,9 +12,12 @@ import { DiscussionPage } from "./features/discussions/DiscussionPage";
 import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
 import { DocumentPage } from "./features/documents/DocumentPage";
 import { DocumentsPage } from "./features/documents/DocumentsPage";
+import { NotificationsPage } from "./features/notifications/NotificationsPage";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { RoomPage } from "./features/rooms/RoomPage";
 import { RoomsPage } from "./features/rooms/RoomsPage";
+import { SearchPage } from "./features/search/SearchPage";
+import { StatisticsPage } from "./features/statistics/StatisticsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { useAuthStore } from "./stores/auth";
 
@@ -68,6 +71,9 @@ export default function App() {
               />
               <Route path="ai" element={<DocumentsPage />} />
               <Route path="ai/:documentId" element={<DocumentPage />} />
+              <Route path="search" element={<SearchPage />} />
+              <Route path="statistics" element={<StatisticsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Route>

@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
+  BarChart3,
+  Bell,
   BookOpen,
   BrainCircuit,
   DoorOpen,
@@ -10,6 +13,7 @@ import {
   MessageSquare,
   Moon,
   Network,
+  Search,
   Sun,
   UserRound,
   Users,
@@ -17,6 +21,7 @@ import {
 } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 
+import { apiFetch } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import { useAuthStore } from "../../stores/auth";
 import { toast } from "../../stores/toast";
@@ -37,6 +42,9 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/app/notes/graph", label: "Граф знаний", icon: Network },
   { to: "/app/discussions", label: "Дискуссии", icon: MessageSquare },
   { to: "/app/ai", label: "AI-конспекты", icon: BrainCircuit },
+  { to: "/app/search", label: "Поиск", icon: Search },
+  { to: "/app/statistics", label: "Статистика", icon: BarChart3 },
+  { to: "/app/notifications", label: "Уведомления", icon: Bell, end: true },
   { to: "/app/profile", label: "Профиль", icon: UserRound },
 ];
 
@@ -46,6 +54,12 @@ export function AppShell() {
   const logout = useAuthStore((state) => state.logout);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggle);
+  const unreadQuery = useQuery({
+    queryKey: ["notifications-unread"],
+    queryFn: () => apiFetch<{ count: number }>("/notifications/unread-count"),
+    refetchInterval: 30000,
+  });
+  const unreadCount = unreadQuery.data?.count ?? 0;
 
   const handleLogout = async () => {
     await logout();
@@ -90,6 +104,11 @@ export function AppShell() {
             >
               <item.icon className="h-4 w-4" />
               {item.label}
+              {item.to === "/app/notifications" && unreadCount > 0 ? (
+                <span className="ml-auto rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              ) : null}
             </NavLink>
           ),
         )}

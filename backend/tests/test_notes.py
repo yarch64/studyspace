@@ -1,3 +1,8 @@
+from datetime import UTC, datetime, timedelta
+
+from app.models import UserSession
+
+
 def headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
@@ -178,7 +183,7 @@ def test_delete_note(client, registered_user):
     assert missing.status_code == 404
 
 
-def test_dashboard_counts_notes_and_rooms(client, registered_user):
+def test_dashboard_counts_notes_and_rooms(client, registered_user, db):
     token = registered_user["token"]
     create_note(client, token, title="Заметка 1", tags=[])
     create_note(client, token, title="Заметка 2", tags=[])
@@ -195,6 +200,22 @@ def test_dashboard_counts_notes_and_rooms(client, registered_user):
         },
     )
     assert room.status_code == 201
+
+    user_id = client.get(
+        "/api/v1/users/me", headers=headers(token)
+    ).json()["id"]
+    now = datetime.now(UTC)
+    db.add(
+        UserSession(
+            user_id=user_id,
+            room_id=room.json()["id"],
+            started_at=now,
+            ended_at=now + timedelta(seconds=600),
+            duration_seconds=600,
+            session_type="study",
+        )
+    )
+    db.commit()
 
     overview = client.get("/api/v1/dashboard/overview", headers=headers(token)).json()
     assert overview["stats"]["notes_count"] == 2

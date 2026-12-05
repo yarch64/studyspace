@@ -1,7 +1,5 @@
-from datetime import UTC, datetime, timedelta
-
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -15,6 +13,7 @@ from app.schemas.dashboard import (
 )
 from app.schemas.user import UserRead
 from app.services import rooms as room_service
+from app.services import statistics as stats_service
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -23,8 +22,8 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 def get_overview(
     current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ) -> DashboardOverview:
-    today = datetime.now(UTC).date()
-    days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+    overview = stats_service.overview(db, current_user.id)
+    activity_points = stats_service.activity(db, current_user.id, 7)
 
     recent_logs = list(
         db.scalars(
@@ -33,21 +32,6 @@ def get_overview(
             .order_by(ActivityLog.created_at.desc())
             .limit(8)
         )
-    )
-
-    notes_count = int(
-        db.scalar(
-            select(func.count()).select_from(Note).where(Note.user_id == current_user.id)
-        )
-        or 0
-    )
-    rooms_count = int(
-        db.scalar(
-            select(func.count())
-            .select_from(RoomMember)
-            .where(RoomMember.user_id == current_user.id)
-        )
-        or 0
     )
 
     recent_notes = db.scalars(
@@ -68,12 +52,15 @@ def get_overview(
     return DashboardOverview(
         user=UserRead.model_validate(current_user),
         stats=DashboardStats(
-            study_minutes_week=0,
-            sessions_week=0,
-            notes_count=notes_count,
-            rooms_count=rooms_count,
+            study_minutes_week=overview["week_seconds"] // 60,
+            sessions_week=overview["sessions_week"],
+            notes_count=overview["notes_count"],
+            rooms_count=overview["rooms_visited"],
         ),
-        activity=[DailyActivity(day=day, minutes=0) for day in days],
+        activity=[
+            DailyActivity(day=point["day"], minutes=point["seconds"] // 60)
+            for point in activity_points
+        ],
         recent_notes=[
             {
                 "id": note.id,

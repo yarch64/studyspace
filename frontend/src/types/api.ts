@@ -274,3 +274,85 @@ export interface AiStatus {
   configured: boolean;
   model: string;
 }
+
+export interface StatsOverview {
+  total_seconds: number;
+  today_seconds: number;
+  week_seconds: number;
+  month_seconds: number;
+  sessions_count: number;
+  sessions_week: number;
+  average_seconds: number;
+  notes_count: number;
+  rooms_visited: number;
+  discussions_count: number;
+  documents_count: number;
+}
+
+export interface ActivityPoint {
+  day: string;
+  seconds: number;
+}
+
+export interface CategoryStat {
+  category: RoomCategory;
+  seconds: number;
+}
+
+export interface SessionItem {
+  id: number;
+  room_id: number;
+  room_title: string;
+  category: RoomCategory;
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+}
+
+export interface SearchNoteItem {
+  id: number;
+  title: string;
+  excerpt: string;
+  author_username: string;
+}
+
+export interface SearchRoomItem {
+  id: number;
+  title: string;
+  description: string | null;
+  category: RoomCategory;
+  members_count: number;
+}
+
+export interface SearchDiscussionItem {
+  id: number;
+  title: string;
+  main_question: string;
+  category: RoomCategory;
+  arguments_count: number;
+}
+
+export interface SearchUserItem {
+  id: number;
+  username: string;
+  bio: string | null;
+}
+
+export interface SearchResponse {
+  notes: SearchNoteItem[];
+  rooms: SearchRoomItem[];
+  discussions: SearchDiscussionItem[];
+  users: SearchUserItem[];
+}
+
+export interface NotificationItem {
+  id: number;
+  type: string;
+  payload: Record<string, unknown>;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface UnreadCount {
+  count: number;
+}

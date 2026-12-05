@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–5 завершены и проверены** — авторизация, профиль, дашборд, комнаты с WebSocket и Pomodoro, база знаний с графом, дискуссии и AI-конспекты на GigaChat. Статистика, поиск, уведомления и клиенты Windows/Android ещё впереди — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–6 завершены и проверены** — авторизация, профиль, дашборд, комнаты с WebSocket и Pomodoro, база знаний с графом, дискуссии, AI-конспекты на GigaChat, статистика, поиск и уведомления. Остались клиенты Windows/Android и landing с релизами — см. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Стек
 
@@ -28,7 +28,7 @@ studyspace/
   frontend/
     src/
       components/    # UI-кит и layout
-      features/      # auth, dashboard, profile, rooms, notes, discussions, documents
+      features/      # auth, dashboard, profile, rooms, notes, discussions, documents, statistics, search, notifications
       lib/           # api-клиент, query client, утилиты
       stores/        # Zustand: auth, theme, toast
       styles/        # CSS-переменные и темы
@@ -86,7 +86,7 @@ Frontend проксирует `/api` на `http://127.0.0.1:8000` (см. `fronte
 
 ```bash
 cd backend
-./.venv/bin/pytest -q          # 50 тестов: авторизация, комнаты, заметки, дискуссии, документы, WebSocket, AI
+./.venv/bin/pytest -q          # 53 теста: авторизация, комнаты, заметки, дискуссии, документы, статистика, поиск, уведомления, AI
 
 cd frontend
 npm run build                  # tsc -b + vite build
@@ -159,6 +159,13 @@ docker compose up --build
 - Документы приватны: доступ только у владельца; исходный файл сохраняется при ошибке AI.
 - Текст документа отправляется в GigaChat — это внешний провайдер.
 
+## Статистика, поиск и уведомления
+
+- Статистика строится только на завершённых учебных сессиях: всего, сегодня, за неделю и месяц, число сессий, средняя длительность, активность по дням, распределение по категориям и история занятий. Двойной учёт исключён.
+- Глобальный поиск использует PostgreSQL Full Text Search (`russian`) по публичным заметкам, доступным комнатам и дискуссиям; пользователи ищутся по username и bio. Есть фильтр по типу.
+- Уведомления: ответ в вашей дискуссии, ответ на ваш аргумент, голос за аргумент и упоминания `@username`. Непрочитанные, отметка прочтения (по одному или все), удаление, счётчик в сайдбаре и страница уведомлений.
+- REST: `/statistics/*`, `/search`, `/notifications`, `/notifications/unread-count`, `/notifications/read`.
+
 ## AI (GigaChat)
 
 Провайдер подключён и проверен реальными запросами.
@@ -174,5 +181,5 @@ docker compose up --build
 
 ## Дальнейшие этапы
 
-1. Статистика, глобальный поиск и уведомления.
-2. Tauri (Windows EXE), Capacitor (Android APK), landing, GitHub Actions/Releases.
+1. Tauri (Windows EXE) и Capacitor (Android APK) на общем frontend.
+2. Landing website, GitHub Pages, GitHub Releases и CI/CD.
