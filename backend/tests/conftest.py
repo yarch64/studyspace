@@ -1,6 +1,9 @@
 import os
 
-os.environ["DATABASE_URL"] = "postgresql+psycopg://a12345@localhost:5432/studyspace_test"
+os.environ["DATABASE_URL"] = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://a12345@localhost:5432/studyspace_test",
+)
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["GIGACHAT_CLIENT_ID"] = ""

@@ -2,7 +2,7 @@
 
 Образовательная платформа: совместная учёба в комнатах, база знаний, структурированные дискуссии и AI-конспекты. Единый backend и общая система аккаунтов для веба, Windows и Android.
 
-> Текущее состояние: **этапы 1–7 выполнены** — веб-платформа готова, собраны macOS-приложение Tauri и debug APK Android; Windows-инсталлятор и подписанный release APK собираются через GitHub Actions. Landing, GitHub Pages и релизы — этап 8. Подробности и ограничения — в [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+> Текущее состояние: **этапы 1–8 выполнены**: платформа, macOS-приложение Tauri, Android debug APK, landing и CI подготовлены и проверены. Публикация landing в GitHub Pages, Windows EXE, signed APK и production-развёртывание требуют действий владельца (Pages, переменные, секреты, сервер). См. [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) и [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Стек
 
@@ -30,7 +30,8 @@ studyspace/
     src-tauri/       # Tauri (Windows/macOS)
     android/         # Capacitor Android-проект
     assets/          # иконки и splash для клиентов
-  .github/workflows/ # Windows EXE, Android APK
+  landing/           # публичный сайт (Vite + React)
+  .github/workflows/ # CI, Windows EXE, Android APK, GitHub Pages
   docker-compose.yml
   README.md
   DEVELOPMENT_STATUS.md
@@ -204,7 +205,32 @@ VITE_API_URL=https://api.example.com/api/v1 npm run build
 
 WebSocket-адрес выводится из `VITE_API_URL` (или задаётся `VITE_WS_URL`). Для локальной разработки Tauri использует Vite-прокси, поэтому URL не нужен. CORS бэкенда уже разрешает `capacitor://localhost`, `tauri://localhost`, `https://localhost` и `http://tauri.localhost`.
 
+## Landing, GitHub Pages и CI
+
+Landing — отдельное приложение `landing/` на Vite + React. Секции: hero, возможности, комнаты, база знаний и граф, дискуссии, AI-конспекты, статистика, загрузки, FAQ. Используются только реальные формулировки, без выдуманных отзывов и цифр.
+
+Ссылки на скачивание задаются переменными окружения при сборке:
+
+| Переменная | Назначение |
+|---|---|
+| `VITE_WEB_APP_URL` | Адрес веб-версии |
+| `VITE_WINDOWS_URL` | Прямая ссылка на `STUDYSPACE-Setup.exe` |
+| `VITE_ANDROID_URL` | Прямая ссылка на `STUDYSPACE.apk` |
+
+Если переменная пуста, кнопка показывает «Скоро» — фиктивные ссылки не используются.
+
+```bash
+cd landing
+npm install
+npm run build      # base path /studyspace/ для project-страницы GitHub Pages
+npm run dev
+```
+
+Workflow `.github/workflows/landing.yml` публикует `landing/dist` в GitHub Pages. Требуется включить Pages (Settings → Pages → Source: GitHub Actions). Для публичного сайта и скачиваний без авторизации репозиторий должен быть публичным (или нужен план GitHub Pro для Pages из приватного репозитория).
+
+CI `.github/workflows/ci.yml` запускает pytest с PostgreSQL, сборку и линт frontend, сборку landing. Клиентские workflows: `desktop-windows.yml` и `android.yml` (см. раздел «Клиенты»).
+
 ## Дальнейшие этапы
 
-1. Landing website, GitHub Pages, GitHub Releases и CI для тестов.
-2. Финальная проверка, production-развёртывание и документация ограничений.
+1. Production-развёртывание backend и заполнение ссылок landing (см. [DEPLOYMENT.md](DEPLOYMENT.md)).
+2. Публикация GitHub Pages и первого релиза, проверка установки EXE/APK.

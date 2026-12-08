@@ -1,8 +1,8 @@
 # DEVELOPMENT STATUS
 
 Дата: 06.12.2026
-Текущий этап: **7 — Клиенты Windows, macOS и Android (выполнен)**
-Следующий этап: **8 — Landing, GitHub Pages и релизы**
+Текущий этап: **8 — Landing, GitHub Pages и CI (выполнен, публикация не запускалась)**
+Следующий этап: **Финализация и production-развёртывание**
 
 ## Что сделано
 
@@ -162,6 +162,19 @@ Frontend:
 - [x] Workflow Android: debug APK всегда, release APK только при наличии keystore.
 - [ ] Windows EXE и release APK фактически не запускались — нужны GitHub Actions и секреты.
 
+### Этап 8 — Landing, GitHub Pages и CI
+
+- [x] Отдельный landing `landing/` на Vite + React: hero, возможности, комнаты, база знаний и граф, дискуссии, AI, статистика, загрузки, FAQ, футер.
+- [x] Предпросмотры интерфейса размечены как примеры, без выдуманных отзывов и метрик.
+- [x] Адаптивная вёрстка, тёмная тема, favicon, apple-touch-icon, Open Graph-изображение.
+- [x] Base path `/studyspace/` для project-страницы GitHub Pages.
+- [x] Ссылки на веб/EXE/APK через `VITE_*`; при отсутствии — «Скоро», без фиктивных URL.
+- [x] Workflow `landing.yml`: сборка и деплой в GitHub Pages.
+- [x] Workflow `ci.yml`: pytest с PostgreSQL, сборка и линт frontend, сборка landing.
+- [x] `conftest.py` использует `TEST_DATABASE_URL` — тесты совместимы с CI.
+- [x] `DEPLOYMENT.md`: backend, HTTPS, WebSocket, uploads, бэкапы, клиенты, подпись APK, Pages, релизы.
+- [ ] GitHub Pages не включён и не публиковался; репозиторий пока приватный.
+
 ### AI (GigaChat)
 
 - [x] OAuth 2.0: `Basic base64(client_id:client_secret)` + `RqUID`.
@@ -196,6 +209,10 @@ Frontend:
 | Android debug APK | 5.2 MB, `apksigner` подтвердил Android Debug |
 | Gradle `assembleDebug` | BUILD SUCCESSFUL (Java 21, compileSdk 37) |
 | Windows EXE / signed APK | workflow подготовлены, **не запускались** |
+| Landing build | success, JS 254 kB / CSS 15.66 kB, base `/studyspace/` |
+| Landing lint | 0 warnings, 0 errors |
+| Backend tests после CI-правки | 53 passed |
+| CI / Pages workflows | подготовлены, **не запускались** |
 | Живая проверка: создание комнаты через API | 201, владелец, таймер `work` |
 | Живая проверка: список комнат через Vite-прокси | 200, комната в списке |
 | WebSocket: snapshot, 2 участника, старт таймера | проходят в тестах |
@@ -240,7 +257,12 @@ Frontend:
 33. **Проверка на устройствах/эмуляторах не выполнялась** — APK только собран.
 34. **Windows-инсталлятор не подписан** — ожидается предупреждение SmartScreen.
 35. **GitHub Actions не запускались**: нужна переменная `STUDYSPACE_API_URL` и Android-секреты.
+36. **GitHub Pages не включён и не публиковался**; для публичного сайта из приватного репозитория нужен GitHub Pro/Team.
+37. **Ссылки на веб-версию, EXE и APK в landing пусты** — кнопки показывают «Скоро», пока не заполнены `WEB_APP_URL`, `WINDOWS_DOWNLOAD_URL`, `ANDROID_DOWNLOAD_URL`.
+38. **Production backend и домен отсутствуют**; нативные клиенты требуют `VITE_API_URL`.
+39. **Windows EXE и signed APK не собраны**; debug APK не является финальным релизом.
+40. **E2E-тестов frontend/landing нет** — проверялись сборка и линтер.
 
 ## Следующий конкретный шаг
 
-Этап 8: landing website в `landing/`, публикация через GitHub Pages с корректным base path, CI для backend/frontend тестов, релизы по тегам с реальными ссылками на EXE/APK, финальная проверка и инструкция production-развёртывания.
+Финализация: развернуть backend по [DEPLOYMENT.md](DEPLOYMENT.md), задать `STUDYSPACE_API_URL` и ссылки landing, запустить CI, собрать Windows EXE и signed APK, опубликовать GitHub Pages и первый релиз, проверить установку на Windows/Android и обновить отчёт.
